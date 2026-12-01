@@ -104,7 +104,8 @@ def test_model_uri_is_content_addressed(tmp_path):
 
 def test_model_run_links_dataset_and_measurements(tmp_path):
     g = _build(tmp_path)
-    expected_r2 = read_metrics()["cv_metrics"]["GradientBoost"]["cv_r2_mean"]
+    metrics = read_metrics()
+    expected_r2 = metrics["cv_metrics"][metrics["best_model"]]["cv_r2_mean"]
 
     model_uri = next(g.subjects(RDF.type, MLS.Model))
     run = next(g.objects(model_uri, PROV.wasGeneratedBy))
@@ -118,6 +119,14 @@ def test_model_run_links_dataset_and_measurements(tmp_path):
         if list(g.objects(ev, MLS.specifiedBy)) == [MEASURES["cv_r2_mean"]]
     ]
     assert expected_r2 in r2_values
+    # The final model also carries its held-out test score
+    test_r2_values = [
+        float(v)
+        for ev in g.objects(run, MLS.hasOutput)
+        for v in g.objects(ev, MLS.hasValue)
+        if list(g.objects(ev, MLS.specifiedBy)) == [MEASURES["test_r2"]]
+    ]
+    assert test_r2_values == [metrics["test_metrics"]["test_r2"]]
 
 
 def test_model_is_attributed_to_author_orcid(tmp_path):
@@ -134,9 +143,12 @@ def test_hyperparameters_are_queryable_data(tmp_path):
         (list(g.objects(s, MLS.specifiedBy)), list(g.objects(s, MLS.hasValue)))
         for s in g.subjects(RDF.type, MLS.HyperParameterSetting)
     ]
-    learning_rate = [v for hp, v in settings if str(hp[0]).endswith("learning_rate")]
+    learning_rate = [float(v[0]) for hp, v in settings if str(hp[0]).endswith("learning_rate")]
     assert learning_rate, "expected a learning_rate hyperparameter setting"
-    assert float(learning_rate[0][0]) == pytest.approx(0.1)
+    # The graph must record the hyperparameters actually used (after tuning)
+    tuned = read_metrics()["tuned_params"]
+    expected = [p["learning_rate"] for p in tuned.values() if "learning_rate" in p]
+    assert sorted(learning_rate) == pytest.approx(sorted(expected))
 
 
 def test_version_and_license_asserted(tmp_path):
@@ -160,10 +172,10 @@ def test_lineage_sparql_query_joins_model_to_dataset(tmp_path):
     model, algorithm, dataset, cv_r2, author = rows[0]
     assert str(dataset) == str(DATASET_URI)
     assert str(author) == ORCID
-    assert float(cv_r2) == pytest.approx(
-        read_metrics()["cv_metrics"]["GradientBoost"]["cv_r2_mean"]
-    )
-    assert str(algorithm).endswith("GradientBoost")
+    metrics = read_metrics()
+    best = metrics["best_model"]
+    assert float(cv_r2) == pytest.approx(metrics["cv_metrics"][best]["cv_r2_mean"])
+    assert str(algorithm).endswith(best)
 
 
 def test_materials_query_counts_members_behind_model(tmp_path):
@@ -177,6 +189,8 @@ def test_materials_query_counts_members_behind_model(tmp_path):
 def test_all_models_query_compares_candidates(tmp_path):
     g = _combined_graph(tmp_path)
     rows = list(run_query(g, "all_models_quality"))
-    assert len(rows) == 3
+    from src.train import MODEL_REGISTRY
+
+    assert len(rows) == len(MODEL_REGISTRY)
     scores = [float(r[2]) for r in rows]
     assert scores == sorted(scores, reverse=True)

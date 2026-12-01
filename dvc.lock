@@ -61,8 +61,8 @@ stages:
       size: 556
     - path: src/train.py
       hash: md5
-      md5: e3cd8effbf1839d1f44a438ff2b2b265
-      size: 5710
+      md5: 374bb09e243be4cc45c849e51e8882eb
+      size: 9452
     params:
       params.yaml:
         features:
@@ -93,15 +93,105 @@ stages:
             GradientBoost:
               learning_rate: 0.1
               max_iter: 200
+            XGBoost:
+              n_estimators: 300
+              learning_rate: 0.05
+              max_depth: 6
+          tuning:
+            enabled: true
+            n_trials: 30
+            metric: r2
+            search_space:
+              Ridge:
+                alpha:
+                  type: float
+                  low: 0.001
+                  high: 100.0
+                  log: true
+              RandomForest:
+                n_estimators:
+                  type: int
+                  low: 100
+                  high: 500
+                  step: 50
+                max_depth:
+                  type: int
+                  low: 3
+                  high: 30
+                min_samples_leaf:
+                  type: int
+                  low: 1
+                  high: 10
+                max_features:
+                  type: float
+                  low: 0.3
+                  high: 1.0
+              GradientBoost:
+                learning_rate:
+                  type: float
+                  low: 0.01
+                  high: 0.3
+                  log: true
+                max_iter:
+                  type: int
+                  low: 100
+                  high: 600
+                  step: 50
+                max_leaf_nodes:
+                  type: int
+                  low: 8
+                  high: 64
+                min_samples_leaf:
+                  type: int
+                  low: 5
+                  high: 50
+                l2_regularization:
+                  type: float
+                  low: 0.0001
+                  high: 10.0
+                  log: true
+              XGBoost:
+                n_estimators:
+                  type: int
+                  low: 100
+                  high: 800
+                  step: 50
+                learning_rate:
+                  type: float
+                  low: 0.01
+                  high: 0.3
+                  log: true
+                max_depth:
+                  type: int
+                  low: 2
+                  high: 10
+                min_child_weight:
+                  type: float
+                  low: 1.0
+                  high: 10.0
+                  log: true
+                subsample:
+                  type: float
+                  low: 0.6
+                  high: 1.0
+                colsample_bytree:
+                  type: float
+                  low: 0.5
+                  high: 1.0
+                reg_lambda:
+                  type: float
+                  low: 0.001
+                  high: 10.0
+                  log: true
     outs:
     - path: metrics.json
       hash: md5
-      md5: 7f5aa32921512cf620619393a9e12b66
-      size: 595
+      md5: e8bd7292c40e64fa2df64bca388b188a
+      size: 1784
     - path: models/model.pkl
       hash: md5
-      md5: cd8f83927611732941e7a9dccd174a57
-      size: 744210
+      md5: 09ac62d1ae0c4d3b5d75afdecaafbcf5
+      size: 1590101
   evaluate:
     cmd: python src/evaluate.py
     deps:
@@ -113,14 +203,22 @@ stages:
       hash: md5
       md5: 85d8ad6a840f3b9638c04d825f5ab3d7
       size: 8041
+    - path: metrics.json
+      hash: md5
+      md5: e8bd7292c40e64fa2df64bca388b188a
+      size: 1784
     - path: models/model.pkl
       hash: md5
-      md5: cd8f83927611732941e7a9dccd174a57
-      size: 744210
+      md5: 09ac62d1ae0c4d3b5d75afdecaafbcf5
+      size: 1590101
     - path: src/evaluate.py
       hash: md5
-      md5: 4181c08d19013b6e228185b0e2338384
-      size: 2142
+      md5: b704914079d39c1df052800939a9b924
+      size: 3808
+    - path: src/train.py
+      hash: md5
+      md5: 374bb09e243be4cc45c849e51e8882eb
+      size: 9452
     params:
       params.yaml:
         features:
@@ -151,15 +249,109 @@ stages:
             GradientBoost:
               learning_rate: 0.1
               max_iter: 200
+            XGBoost:
+              n_estimators: 300
+              learning_rate: 0.05
+              max_depth: 6
+          tuning:
+            enabled: true
+            n_trials: 30
+            metric: r2
+            search_space:
+              Ridge:
+                alpha:
+                  type: float
+                  low: 0.001
+                  high: 100.0
+                  log: true
+              RandomForest:
+                n_estimators:
+                  type: int
+                  low: 100
+                  high: 500
+                  step: 50
+                max_depth:
+                  type: int
+                  low: 3
+                  high: 30
+                min_samples_leaf:
+                  type: int
+                  low: 1
+                  high: 10
+                max_features:
+                  type: float
+                  low: 0.3
+                  high: 1.0
+              GradientBoost:
+                learning_rate:
+                  type: float
+                  low: 0.01
+                  high: 0.3
+                  log: true
+                max_iter:
+                  type: int
+                  low: 100
+                  high: 600
+                  step: 50
+                max_leaf_nodes:
+                  type: int
+                  low: 8
+                  high: 64
+                min_samples_leaf:
+                  type: int
+                  low: 5
+                  high: 50
+                l2_regularization:
+                  type: float
+                  low: 0.0001
+                  high: 10.0
+                  log: true
+              XGBoost:
+                n_estimators:
+                  type: int
+                  low: 100
+                  high: 800
+                  step: 50
+                learning_rate:
+                  type: float
+                  low: 0.01
+                  high: 0.3
+                  log: true
+                max_depth:
+                  type: int
+                  low: 2
+                  high: 10
+                min_child_weight:
+                  type: float
+                  low: 1.0
+                  high: 10.0
+                  log: true
+                subsample:
+                  type: float
+                  low: 0.6
+                  high: 1.0
+                colsample_bytree:
+                  type: float
+                  low: 0.5
+                  high: 1.0
+                reg_lambda:
+                  type: float
+                  low: 0.001
+                  high: 10.0
+                  log: true
     outs:
-    - path: data/processed/feature_importances.csv
+    - path: reports/feature_importances.csv
       hash: md5
-      md5: 0fbd8255939a7130f324de51f7fb383e
-      size: 714
-    - path: data/processed/feature_importances.png
+      md5: 2e8d9efbe85425be0a5114e48b297b9b
+      size: 707
+    - path: reports/feature_importances.png
       hash: md5
-      md5: 7560931dd3cc371dfca7f6b46830d61c
-      size: 67128
+      md5: ced13f9dcc1c424ceb33ea3b31d0437b
+      size: 67963
+    - path: reports/pred_vs_true_test.png
+      hash: md5
+      md5: 53aa59510299822e0533609820a157ef
+      size: 72887
   semantic:
     cmd: python src/rdf.py
     deps:
@@ -173,24 +365,24 @@ stages:
       size: 106546
     - path: metrics.json
       hash: md5
-      md5: 7f5aa32921512cf620619393a9e12b66
-      size: 595
+      md5: e8bd7292c40e64fa2df64bca388b188a
+      size: 1784
     - path: models/model.pkl
       hash: md5
-      md5: cd8f83927611732941e7a9dccd174a57
-      size: 744210
+      md5: 09ac62d1ae0c4d3b5d75afdecaafbcf5
+      size: 1590101
     - path: params.yaml
       hash: md5
-      md5: 8983686b71d366a40d02c2517388bc1c
-      size: 673
+      md5: 304c246d627bcb4867b1be70b3d4b0d1
+      size: 2182
     - path: src/config.py
       hash: md5
       md5: 0dcd0d2993c406298cf92738e3b89194
       size: 556
     - path: src/model_rdf.py
       hash: md5
-      md5: 7d354514f70ee9148209b0fc3f59ce38
-      size: 11322
+      md5: 3a7e0b2ef3ac27c4eb10114d82403930
+      size: 11912
     - path: src/rdf.py
       hash: md5
       md5: 4c7a7792eeb36144604452dd8f02ee67
@@ -217,8 +409,98 @@ stages:
             GradientBoost:
               learning_rate: 0.1
               max_iter: 200
+            XGBoost:
+              n_estimators: 300
+              learning_rate: 0.05
+              max_depth: 6
+          tuning:
+            enabled: true
+            n_trials: 30
+            metric: r2
+            search_space:
+              Ridge:
+                alpha:
+                  type: float
+                  low: 0.001
+                  high: 100.0
+                  log: true
+              RandomForest:
+                n_estimators:
+                  type: int
+                  low: 100
+                  high: 500
+                  step: 50
+                max_depth:
+                  type: int
+                  low: 3
+                  high: 30
+                min_samples_leaf:
+                  type: int
+                  low: 1
+                  high: 10
+                max_features:
+                  type: float
+                  low: 0.3
+                  high: 1.0
+              GradientBoost:
+                learning_rate:
+                  type: float
+                  low: 0.01
+                  high: 0.3
+                  log: true
+                max_iter:
+                  type: int
+                  low: 100
+                  high: 600
+                  step: 50
+                max_leaf_nodes:
+                  type: int
+                  low: 8
+                  high: 64
+                min_samples_leaf:
+                  type: int
+                  low: 5
+                  high: 50
+                l2_regularization:
+                  type: float
+                  low: 0.0001
+                  high: 10.0
+                  log: true
+              XGBoost:
+                n_estimators:
+                  type: int
+                  low: 100
+                  high: 800
+                  step: 50
+                learning_rate:
+                  type: float
+                  low: 0.01
+                  high: 0.3
+                  log: true
+                max_depth:
+                  type: int
+                  low: 2
+                  high: 10
+                min_child_weight:
+                  type: float
+                  low: 1.0
+                  high: 10.0
+                  log: true
+                subsample:
+                  type: float
+                  low: 0.6
+                  high: 1.0
+                colsample_bytree:
+                  type: float
+                  low: 0.5
+                  high: 1.0
+                reg_lambda:
+                  type: float
+                  low: 0.001
+                  high: 10.0
+                  log: true
     outs:
     - path: data/processed/knowledge_graph.ttl
       hash: md5
-      md5: 1a394e8b022bfdf96975441340fabe81
-      size: 586862
+      md5: 239232bd5eed96f53f83e77cd3fd8684
+      size: 592414

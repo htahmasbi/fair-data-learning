@@ -1,23 +1,68 @@
 {
-  "best_model": "GradientBoost",
+  "best_model": "XGBoost",
+  "n_train": 800,
+  "n_test": 200,
   "cv_metrics": {
     "Ridge": {
-      "cv_r2_mean": 0.2964633045050823,
-      "cv_r2_std": 0.0622125682237301,
-      "cv_mae": 0.9062843494216042,
-      "cv_rmse": 1.1816666639205304
+      "cv_r2_mean": 0.3141315443196596,
+      "cv_r2_std": 0.05340763781493937,
+      "cv_mae": 0.902877251770656,
+      "cv_rmse": 1.1678331377847424
     },
     "RandomForest": {
-      "cv_r2_mean": 0.6988003833835063,
-      "cv_r2_std": 0.08012153433300283,
-      "cv_mae": 0.45667379704075584,
-      "cv_rmse": 0.7646102969232165
+      "cv_r2_mean": 0.7124332049049615,
+      "cv_r2_std": 0.07242217164678241,
+      "cv_mae": 0.4686895255687194,
+      "cv_rmse": 0.7461770295461742
     },
     "GradientBoost": {
-      "cv_r2_mean": 0.7186722659992251,
-      "cv_r2_std": 0.06995892806089109,
-      "cv_mae": 0.44238995418055505,
-      "cv_rmse": 0.7395293329157155
+      "cv_r2_mean": 0.7339870364250626,
+      "cv_r2_std": 0.060374194374203154,
+      "cv_mae": 0.460542389201488,
+      "cv_rmse": 0.7192016961625411
+    },
+    "XGBoost": {
+      "cv_r2_mean": 0.7467968073580775,
+      "cv_r2_std": 0.06352781016431214,
+      "cv_mae": 0.42875446862718397,
+      "cv_rmse": 0.700625420049607
+    }
+  },
+  "test_metrics": {
+    "test_r2": 0.6754501557821124,
+    "test_mae": 0.4381170260466817,
+    "test_rmse": 0.7860352993999762
+  },
+  "train_metrics": {
+    "train_r2": 0.9990142841342521,
+    "train_mae": 0.026683140124703842,
+    "train_rmse": 0.04471207921757593
+  },
+  "tuned_params": {
+    "Ridge": {
+      "alpha": 9.802989335981968
+    },
+    "RandomForest": {
+      "n_estimators": 450,
+      "max_depth": 19,
+      "min_samples_leaf": 1,
+      "max_features": 0.7121638867145027
+    },
+    "GradientBoost": {
+      "learning_rate": 0.17412831407408513,
+      "max_iter": 450,
+      "max_leaf_nodes": 54,
+      "min_samples_leaf": 29,
+      "l2_regularization": 1.3685861850263399
+    },
+    "XGBoost": {
+      "n_estimators": 350,
+      "learning_rate": 0.06523017676388332,
+      "max_depth": 8,
+      "min_child_weight": 2.1422238025385036,
+      "subsample": 0.8943622330719169,
+      "colsample_bytree": 0.8592939910969881,
+      "reg_lambda": 5.252862849834059
     }
   }
 }

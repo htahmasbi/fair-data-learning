@@ -92,6 +92,7 @@ def model_info() -> dict:
         "model_name": "band_gap_predictor",
         "best_model": metrics.get("best_model"),
         "cv_metrics": metrics.get("cv_metrics"),
+        "test_metrics": metrics.get("test_metrics"),
         "features": PARAMS["features"] if PARAMS else {},
         "training_data": "Materials Project (oxides, 1000 materials)",
         "framework": "scikit-learn + FastAPI",

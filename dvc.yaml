@@ -38,12 +38,19 @@ stages:
       - models/model.pkl
       - data/processed/features.parquet
       - data/processed/target.parquet
+      - src/train.py           # shares split_data() with the train stage
+      - metrics.json
     params:
       - train
       - features
     outs:
-      - data/processed/feature_importances.csv
-      - data/processed/feature_importances.png
+      # cache: false -> git-tracked, so the figures render on GitHub
+      - reports/pred_vs_true_test.png:
+          cache: false
+      - reports/feature_importances.csv:
+          cache: false
+      - reports/feature_importances.png:
+          cache: false
 
   semantic:
     cmd: python src/rdf.py

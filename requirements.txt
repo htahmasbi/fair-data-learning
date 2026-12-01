@@ -5,6 +5,8 @@ jupyter
 matplotlib
 seaborn
 scikit-learn
+xgboost>=2.0
+optuna>=3.6
 python-dotenv
 pyyaml
 dvc[s3]

@@ -63,6 +63,7 @@ ESTIMATOR_CLASS = {
     "Ridge": "sklearn.linear_model.Ridge",
     "RandomForest": "sklearn.ensemble.RandomForestRegressor",
     "GradientBoost": "sklearn.ensemble.HistGradientBoostingRegressor",
+    "XGBoost": "xgboost.XGBRegressor",
 }
 
 MEASURE_LABELS = {
@@ -70,6 +71,9 @@ MEASURE_LABELS = {
     "cv_r2_std": "Cross-validated R2 (standard deviation)",
     "cv_mae": "Cross-validated mean absolute error",
     "cv_rmse": "Cross-validated root mean squared error",
+    "test_r2": "Held-out test R2",
+    "test_mae": "Held-out test mean absolute error",
+    "test_rmse": "Held-out test root mean squared error",
 }
 
 
@@ -211,7 +215,9 @@ def build_model_graph(
 
         # Run identity derives from everything that defines the run, so it
         # changes exactly when hyperparameters or measured metrics change.
-        hp_config = params["train"]["models"].get(name, {})
+        # Prefer the hyperparameters actually used (after Optuna tuning);
+        # fall back to params.yaml for metrics files written before tuning.
+        hp_config = metrics.get("tuned_params", {}).get(name) or params["train"]["models"].get(name, {})
         run = RUNS[f"{name}-{_digest(name, hp_config, cv_metrics)[:10]}"]
         g.add((run, RDF.type, MLS.Run))
         g.add((run, RDF.type, PROV.Activity))
@@ -237,8 +243,12 @@ def build_model_graph(
             g.add((run, MLS.hasInput, setting))
             g.add((run, PROV.used, setting))
 
-        # Outputs: measurements of quality
-        for metric_name, value in cv_metrics.items():
+        # Outputs: measurements of quality. The held-out test metrics belong to
+        # the final (best) model only.
+        run_metrics = dict(cv_metrics)
+        if name == best_name:
+            run_metrics.update(metrics.get("test_metrics", {}))
+        for metric_name, value in run_metrics.items():
             measure = MEASURES[metric_name]
             g.add((measure, RDF.type, MLS.EvaluationMeasure))
             g.add((measure, RDFS.label, Literal(MEASURE_LABELS.get(metric_name, metric_name))))

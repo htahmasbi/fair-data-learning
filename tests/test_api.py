@@ -33,7 +33,11 @@ def test_health(client):
 def test_model_info_exposes_provenance(client):
     data = client.get("/model-info").json()
     assert data["model_name"] == "band_gap_predictor"
-    assert data["best_model"] in {"Ridge", "RandomForest", "GradientBoost"}
+    from src.train import MODEL_REGISTRY
+
+    assert data["best_model"] in MODEL_REGISTRY
+    # held-out performance is exposed alongside CV scores
+    assert 0.0 < data["test_metrics"]["test_r2"] <= 1.0
     assert "features" in data and data["features"]
 
 
